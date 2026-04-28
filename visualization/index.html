@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图灵知识图谱 - Turing Knowledge Graph</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="logo">
+            <h1>🧠 图灵知识图谱</h1>
+            <p class="subtitle">认知计算与知识工程课程作业</p>
+        </div>
+
+        <div class="stats">
+            <h3>📊 图谱统计</h3>
+            <div class="stat-item">
+                <span class="stat-label">实体节点</span>
+                <span class="stat-value" id="nodeCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">关系边</span>
+                <span class="stat-value" id="edgeCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">关系类型</span>
+                <span class="stat-value" id="relationTypeCount">0</span>
+            </div>
+        </div>
+
+        <div class="stats">
+            <h3>📈 实体类型分布</h3>
+            <div id="entityTypeStats">
+                <!-- 实体类型统计将动态生成 -->
+            </div>
+        </div>
+
+        <div class="legend">
+            <h3>📌 图例</h3>
+            <div class="legend-item"><span class="legend-color person" style="background:#FF6B6B;"></span> 人物 (Person)</div>
+            <div class="legend-item"><span class="legend-color concept" style="background:#4ECDC4;"></span> 概念 (Concept)</div>
+            <div class="legend-item"><span class="legend-color institution" style="background:#45B7D1;"></span> 机构 (Institution)</div>
+            <div class="legend-item"><span class="legend-color publication" style="background:#96CEB4;"></span> 出版物 (Publication)</div>
+            <div class="legend-item"><span class="legend-color award" style="background:#F7B731;"></span> 荣誉/奖项 (Award)</div>
+            <div class="legend-item"><span class="legend-color event" style="background:#FFA500;"></span> 事件 (Event)</div>
+            <div class="legend-item"><span class="legend-color location" style="background:#A0A0A0;"></span> 地点 (Location)</div>
+            <div class="legend-item"><span class="legend-color technology" style="background:#B580D1;"></span> 技术/工具 (Tech)</div>
+        </div>
+
+        <div class="instructions">
+            <h3>🖱️ 交互方式</h3>
+            <ul>
+                <li>拖拽节点查看布局</li>
+                <li>鼠标滚轮缩放视图</li>
+                <li>悬停节点查看详情</li>
+            </ul>
+        </div>
+
+        <div class="info">
+            <h3>📚 数据来源</h3>
+            <ul>
+                <li>Princeton University</li>
+                <li>St Andrews Archive</li>
+                <li>Royal Society</li>
+                <li>GCHQ Official</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>艾伦·麦席森·图灵 | 1912—1954</p>
+            <p style="font-size: 10px;">认知计算与知识工程课程作业</p>
+        </div>
+    </div>
+
+    <!-- 主画布 -->
+    <div class="main">
+        <div class="toolbar">
+            <button id="exportPNG" class="btn">导出为PNG</button>
+        </div>
+        <div id="graph-container"></div>
+    </div>
+</div>
+
+<script src="js/graph.js"></script>
+</body>
+</html>

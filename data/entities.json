@@ -1,0 +1,407 @@
+{
+  "metadata": {
+    "total_entities": 49,
+    "version": "3.0",
+    "last_updated": "2026-04-29"
+  },
+  "entities": [
+    {
+      "id": "Turing_Alan",
+      "name": "艾伦·图灵",
+      "type": "Person",
+      "attributes": {
+        "full_name": "Alan Mathison Turing",
+        "birth_date": "1912-06-23",
+        "birth_place": "伦敦",
+        "death_date": "1954-06-07",
+        "death_place": "威尔姆斯洛",
+        "nationality": "英国",
+        "field": ["数学", "计算机科学", "密码分析", "理论生物学", "逻辑学"],
+        "title": ["计算机科学之父", "人工智能之父"]
+      }
+    },
+    {
+      "id": "AlonzoChurch_Person",
+      "name": "阿隆佐·丘奇",
+      "type": "Person",
+      "attributes": {
+        "full_name": "Alonzo Church",
+        "field": ["数学", "逻辑学"],
+        "role": "图灵博士导师"
+      }
+    },
+    {
+      "id": "JoanClarke_Person",
+      "name": "琼·克拉克",
+      "type": "Person",
+      "attributes": {
+        "full_name": "Joan Clarke",
+        "field": ["密码分析"],
+        "role": "布莱切利庄园同事"
+      }
+    },
+    {
+      "id": "DavidHilbert_Person",
+      "name": "戴维·希尔伯特",
+      "type": "Person",
+      "attributes": {
+        "full_name": "David Hilbert",
+        "field": ["数学"],
+        "role": "提出判定问题"
+      }
+    },
+    {
+      "id": "MaxNewman_Person",
+      "name": "马克斯·纽曼",
+      "type": "Person",
+      "attributes": {
+        "full_name": "Max Newman",
+        "field": ["数学"],
+        "role": "同事"
+      }
+    },
+    {
+      "id": "JohnVonNeumann_Person",
+      "name": "约翰·冯·诺依曼",
+      "type": "Person",
+      "attributes": {
+        "full_name": "John von Neumann",
+        "field": ["数学", "计算机科学"],
+        "role": "受图灵机影响，设计EDVAC"
+      }
+    },
+    {
+      "id": "ChristopherMorcom_Person",
+      "name": "克里斯托弗·莫科姆",
+      "type": "Person",
+      "attributes": {
+        "full_name": "Christopher Morcom",
+        "relationship": "图灵早年的挚友"
+      }
+    },
+    {
+      "id": "TommyFlowers_Person",
+      "name": "汤米·弗劳尔斯",
+      "type": "Person",
+      "attributes": {
+        "full_name": "Tommy Flowers",
+        "field": ["电子工程"],
+        "role": "设计巨像计算机"
+      }
+    },
+    {
+      "id": "TuringMachine_Concept",
+      "name": "图灵机",
+      "type": "Concept",
+      "attributes": {
+        "definition": "一种抽象计算模型，由无限长纸带、读写头、状态寄存器和规则表组成。",
+        "year_proposed": 1936,
+        "field": "可计算性理论"
+      }
+    },
+    {
+      "id": "ChurchTuringThesis_Concept",
+      "name": "丘奇-图灵论题",
+      "type": "Concept",
+      "attributes": {
+        "definition": "任何可有效计算的函数都可以用图灵机计算。",
+        "year_proposed": 1936
+      }
+    },
+    {
+      "id": "Entscheidungsproblem_Concept",
+      "name": "判定问题",
+      "type": "Concept",
+      "attributes": {
+        "definition": "希尔伯特提出的决策问题，图灵证明其不可判定。"
+      }
+    },
+    {
+      "id": "HaltingProblem_Concept",
+      "name": "停机问题",
+      "type": "Concept",
+      "attributes": {
+        "definition": "判断程序是否会停止的问题，图灵证明不可判定。"
+      }
+    },
+    {
+      "id": "LambdaCalculus_Concept",
+      "name": "λ演算",
+      "type": "Concept",
+      "attributes": {
+        "definition": "丘奇提出的形式系统，与图灵机等价。"
+      }
+    },
+    {
+      "id": "UniversalTuringMachine_Concept",
+      "name": "通用图灵机",
+      "type": "Concept",
+      "attributes": {
+        "definition": "可模拟任何图灵机的图灵机，现代计算机的理论原型。"
+      }
+    },
+    {
+      "id": "TuringTest_Concept",
+      "name": "图灵测试",
+      "type": "Concept",
+      "attributes": {
+        "definition": "测试机器智能的方法。",
+        "year_proposed": 1950
+      }
+    },
+    {
+      "id": "Morphogenesis_Concept",
+      "name": "形态发生理论",
+      "type": "Concept",
+      "attributes": {
+        "definition": "反应-扩散模型解释生物图案形成。",
+        "year_proposed": 1952
+      }
+    },
+    {
+      "id": "IntelligentMachinery_Concept",
+      "name": "智能机器（1948报告）",
+      "type": "Concept",
+      "attributes": {
+        "significance": "人工智能奠基文献之一。"
+      }
+    },
+    {
+      "id": "UnorganizedMachineA_Concept",
+      "name": "A型无组织机器",
+      "type": "Concept",
+      "attributes": {
+        "definition": "随机连接、不能学习的网络。"
+      }
+    },
+    {
+      "id": "UnorganizedMachineB_Concept",
+      "name": "B型无组织机器",
+      "type": "Concept",
+      "attributes": {
+        "definition": "可学习的网络，神经网络先驱。"
+      }
+    },
+    {
+      "id": "ComputerScience_Concept",
+      "name": "计算机科学",
+      "type": "Concept",
+      "attributes": {}
+    },
+    {
+      "id": "ArtificialIntelligence_Concept",
+      "name": "人工智能",
+      "type": "Concept",
+      "attributes": {}
+    },
+    {
+      "id": "Mathematics_Concept",
+      "name": "数学",
+      "type": "Concept",
+      "attributes": {}
+    },
+    {
+      "id": "UK_50_Pound_Note",
+      "name": "50英镑纸币",
+      "type": "Concept",
+      "attributes": {
+        "significance": "2021年发行，印有图灵肖像。"
+      }
+    },
+    {
+      "id": "ACE_Technology",
+      "name": "自动计算引擎（ACE）",
+      "type": "Technology",
+      "attributes": {
+        "year_designed": 1945
+      }
+    },
+    {
+      "id": "Bombe_Technology",
+      "name": "炸弹机",
+      "type": "Technology",
+      "attributes": {
+        "year": 1940,
+        "purpose": "破解恩尼格玛"
+      }
+    },
+    {
+      "id": "Enigma_Technology",
+      "name": "恩尼格玛密码机",
+      "type": "Technology",
+      "attributes": {
+        "used_by": "纳粹德国"
+      }
+    },
+    {
+      "id": "Colossus_Technology",
+      "name": "巨像计算机",
+      "type": "Technology",
+      "attributes": {
+        "year": 1943
+      }
+    },
+    {
+      "id": "ManchesterMarkI_Technology",
+      "name": "曼彻斯特马克一号",
+      "type": "Technology",
+      "attributes": {
+        "year": 1949
+      }
+    },
+    {
+      "id": "ACEPilot_Technology",
+      "name": "ACE原型机",
+      "type": "Technology",
+      "attributes": {
+        "year_operational": 1950
+      }
+    },
+    {
+      "id": "CambridgeUniversity_Institution",
+      "name": "剑桥大学国王学院",
+      "type": "Institution",
+      "attributes": {
+        "location": "剑桥"
+      }
+    },
+    {
+      "id": "PrincetonUniversity_Institution",
+      "name": "普林斯顿大学",
+      "type": "Institution",
+      "attributes": {
+        "location": "美国新泽西"
+      }
+    },
+    {
+      "id": "BletchleyPark_Institution",
+      "name": "布莱切利庄园",
+      "type": "Institution",
+      "attributes": {
+        "location": "米尔顿凯恩斯"
+      }
+    },
+    {
+      "id": "NPL_Institution",
+      "name": "国家物理实验室",
+      "type": "Institution",
+      "attributes": {}
+    },
+    {
+      "id": "ManchesterUniversity_Institution",
+      "name": "曼彻斯特大学",
+      "type": "Institution",
+      "attributes": {}
+    },
+    {
+      "id": "GCandCS_Institution",
+      "name": "政府代码与密码学校",
+      "type": "Institution",
+      "attributes": {}
+    },
+    {
+      "id": "OnComputableNumbers_Publication",
+      "name": "论可计算数及其在判定问题上的应用",
+      "type": "Publication",
+      "attributes": {
+        "year": 1936
+      }
+    },
+    {
+      "id": "ComputingMachineryIntelligence_Publication",
+      "name": "计算机器与智能",
+      "type": "Publication",
+      "attributes": {
+        "year": 1950
+      }
+    },
+    {
+      "id": "MorphogenesisPaper_Publication",
+      "name": "形态发生的化学基础",
+      "type": "Publication",
+      "attributes": {
+        "year": 1952
+      }
+    },
+    {
+      "id": "IntelligentMachineryReport_Publication",
+      "name": "智能机器（NPL报告）",
+      "type": "Publication",
+      "attributes": {
+        "year": 1948
+      }
+    },
+    {
+      "id": "OBE_Award",
+      "name": "大英帝国官佐勋章",
+      "type": "Award",
+      "attributes": {
+        "year_awarded": 1946
+      }
+    },
+    {
+      "id": "RoyalSocietyFellow_Award",
+      "name": "皇家学会院士",
+      "type": "Award",
+      "attributes": {
+        "year_elected": 1951
+      }
+    },
+    {
+      "id": "TuringAward_Award",
+      "name": "图灵奖",
+      "type": "Award",
+      "attributes": {
+        "established": 1966
+      }
+    },
+    {
+      "id": "RoyalPardon_Award",
+      "name": "皇家赦免（2013）",
+      "type": "Award",
+      "attributes": {
+        "year": 2013
+      }
+    },
+    {
+      "id": "GovernmentApology_Event",
+      "name": "英国政府正式道歉",
+      "type": "Event",
+      "attributes": {
+        "year": 2009
+      }
+    },
+    {
+      "id": "EnglishHeritageBluePlaque_Award",
+      "name": "英格兰遗产蓝牌",
+      "type": "Award",
+      "attributes": {
+        "year": 2012
+      }
+    },
+    {
+      "id": "London_Location",
+      "name": "伦敦",
+      "type": "Location",
+      "attributes": {}
+    },
+    {
+      "id": "Cambridge_Location",
+      "name": "剑桥",
+      "type": "Location",
+      "attributes": {}
+    },
+    {
+      "id": "Wilmslow_Location",
+      "name": "威尔姆斯洛",
+      "type": "Location",
+      "attributes": {}
+    },
+    {
+      "id": "Manchester_Location",
+      "name": "曼彻斯特",
+      "type": "Location",
+      "attributes": {}
+    }
+  ]
+}
