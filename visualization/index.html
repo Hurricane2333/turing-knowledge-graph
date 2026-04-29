@@ -2,90 +2,715 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>图灵知识图谱 - Turing Knowledge Graph</title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>图灵知识图谱 - Wikidata 数据可视化</title>
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f2f6;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            padding: 20px 16px;
+            border-right: 1px solid #e9ecef;
+            overflow-y: auto;
+            box-shadow: 4px 0 12px rgba(0, 0, 0, 0.02);
+            z-index: 10;
+        }
+
+        .main-content {
+            flex: 1;
+            position: relative;
+            background: #fafbfd;
+        }
+
+        .logo h1 {
+            color: #1e2a3e;
+            margin-bottom: 6px;
+            font-size: 1.6rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subtitle {
+            color: #5a6e7c;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stats {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border: 1px solid #eef2f6;
+        }
+
+        .stats h3 {
+            font-size: 0.9rem;
+            color: #1e2a3e;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin: 8px 0;
+            color: #2c3e44;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #2c7da0;
+            background: #e6f4f9;
+            padding: 0 8px;
+            border-radius: 20px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .legend {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin: 20px 0;
+            border: 1px solid #eef2f6;
+        }
+
+        .legend h3 {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 6px 0;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.05);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        button {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #1e4663;
+        }
+
+        button:hover {
+            background: #eef2ff;
+            border-color: #7e9eb5;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #graph {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #graph:active {
+            cursor: grabbing;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(10, 20, 30, 0.92);
+            backdrop-filter: blur(8px);
+            color: #f0f3f8;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            pointer-events: none;
+            max-width: 280px;
+            line-height: 1.4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border-left: 3px solid #4ecdc4;
+            font-family: monospace;
+            z-index: 100;
+        }
+
+        .loading, .error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: white;
+            padding: 28px 32px;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            z-index: 20;
+        }
+
+        .loading h3, .error h3 {
+            margin-bottom: 8px;
+        }
+
+        .error {
+            color: #c2410c;
+            border-top: 4px solid #f97316;
+        }
+
+        code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+
+        .node-label {
+            font-size: 10px;
+            font-weight: 500;
+            text-shadow: 0 1px 1px white;
+            dominant-baseline: middle;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: #eef2f6;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #b9cad6;
+            border-radius: 5px;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-    <!-- 侧边栏 -->
     <div class="sidebar">
         <div class="logo">
             <h1>🧠 图灵知识图谱</h1>
-            <p class="subtitle">认知计算与知识工程课程作业</p>
+            <p class="subtitle">Wikidata 实体关系可视化 · 力导向交互图</p>
         </div>
 
         <div class="stats">
             <h3>📊 图谱统计</h3>
-            <div class="stat-item">
-                <span class="stat-label">实体节点</span>
-                <span class="stat-value" id="nodeCount">0</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">关系边</span>
-                <span class="stat-value" id="edgeCount">0</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">关系类型</span>
-                <span class="stat-value" id="relationTypeCount">0</span>
-            </div>
+            <div class="stat-item"><span>🔘 实体节点:</span><span id="nodeCount" class="stat-value">0</span></div>
+            <div class="stat-item"><span>🔗 关系边:</span><span id="edgeCount" class="stat-value">0</span></div>
+            <div class="stat-item"><span>🏷️ 关系类型:</span><span id="relationTypeCount" class="stat-value">0</span></div>
         </div>
 
         <div class="stats">
             <h3>📈 实体类型分布</h3>
-            <div id="entityTypeStats">
-                <!-- 实体类型统计将动态生成 -->
-            </div>
+            <div id="entityTypeStats"></div>
         </div>
 
         <div class="legend">
-            <h3>📌 图例</h3>
-            <div class="legend-item"><span class="legend-color person" style="background:#FF6B6B;"></span> 人物 (Person)</div>
-            <div class="legend-item"><span class="legend-color concept" style="background:#4ECDC4;"></span> 概念 (Concept)</div>
-            <div class="legend-item"><span class="legend-color institution" style="background:#45B7D1;"></span> 机构 (Institution)</div>
-            <div class="legend-item"><span class="legend-color publication" style="background:#96CEB4;"></span> 出版物 (Publication)</div>
-            <div class="legend-item"><span class="legend-color award" style="background:#F7B731;"></span> 荣誉/奖项 (Award)</div>
-            <div class="legend-item"><span class="legend-color event" style="background:#FFA500;"></span> 事件 (Event)</div>
-            <div class="legend-item"><span class="legend-color location" style="background:#A0A0A0;"></span> 地点 (Location)</div>
-            <div class="legend-item"><span class="legend-color technology" style="background:#B580D1;"></span> 技术/工具 (Tech)</div>
+            <h3>🎨 图例</h3>
+            <div id="legendDynamic"></div>
         </div>
 
-        <div class="instructions">
-            <h3>🖱️ 交互方式</h3>
-            <ul>
-                <li>拖拽节点查看布局</li>
-                <li>鼠标滚轮缩放视图</li>
-                <li>悬停节点查看详情</li>
-            </ul>
+        <div class="controls">
+            <button id="resetViewBtn">⟳ 重置视图与布局</button>
+            <button id="toggleLabelsBtn">🔠 切换节点标签</button>
+            <button id="exportPngBtn">📸 导出为 PNG</button>
+            <button id="reloadBtn">🔄 重新加载数据</button>
         </div>
-
-        <div class="info">
-            <h3>📚 数据来源</h3>
-            <ul>
-                <li>Princeton University</li>
-                <li>St Andrews Archive</li>
-                <li>Royal Society</li>
-                <li>GCHQ Official</li>
-            </ul>
-        </div>
-
-        <div class="footer">
-            <p>艾伦·麦席森·图灵 | 1912—1954</p>
-            <p style="font-size: 10px;">认知计算与知识工程课程作业</p>
+        <div style="margin-top: 20px; font-size: 11px; color: #7e8c8f; text-align: center;">
+            ⚡ 支持拖拽节点 · 滚轮缩放 · 悬浮查看详情
         </div>
     </div>
 
-    <!-- 主画布 -->
-    <div class="main">
-        <div class="toolbar">
-            <button id="exportPNG" class="btn">导出为PNG</button>
+    <div class="main-content">
+        <div id="graph"></div>
+        <div id="loading" class="loading">
+            <h3>📡 正在加载知识图谱...</h3>
+            <p>读取 Wikidata 数据中，请稍候</p>
+            <div style="margin-top: 8px;">✨ 图灵 · 计算机科学之父</div>
         </div>
-        <div id="graph-container"></div>
     </div>
 </div>
 
-<script src="js/graph.js"></script>
+<script>
+    (function(){
+        // ---------- 全局变量 ----------
+        let graphData = { nodes: [], links: [] };
+        let simulation = null;
+        let svg = null;
+        let g = null;
+        let zoomHandler = null;
+        let linkGroup = null;
+        let nodeGroup = null;
+        let labelGroup = null;
+        let showLabels = true;
+        let tooltipDiv = null;
+
+        // 基础颜色映射（若节点自带color或type未覆盖，则使用默认）
+        const colorMap = {
+            "Person": "#FF6B6B",
+            "Concept": "#4ECDC4",
+            "Institution": "#45B7D1",
+            "Publication": "#96CEB4",
+            "Award": "#F7B731",
+            "Event": "#FFA500",
+            "Location": "#A8E6CF",
+            "Technology": "#FFD93D"
+        };
+        const defaultColor = "#A0AAB5";
+
+        // 增强节点显示名称
+        function enhanceNodeName(node) {
+            if (node.attributes) {
+                if (node.attributes.full_name && node.attributes.full_name.trim())
+                    return node.attributes.full_name;
+                if (node.attributes.wikidata_label && node.attributes.wikidata_label.trim())
+                    return node.attributes.wikidata_label;
+                if (node.attributes.title && Array.isArray(node.attributes.title) && node.attributes.title[0])
+                    return node.attributes.title[0];
+                if (node.attributes.name) return node.attributes.name;
+            }
+            let rawName = node.name || node.id;
+            if (!rawName) return "未命名实体";
+            if (rawName.match(/^Q[0-9]+$/)) {
+                const typeHint = node.type === "Person" ? "人物" : (node.type === "Institution" ? "机构" : (node.type === "Award" ? "奖项" : "实体"));
+                return `${typeHint} ${rawName}`;
+            }
+            return rawName;
+        }
+
+        // 获取节点对应的颜色（优先使用节点自带的color，否则映射type）
+        function getNodeColor(node) {
+            if (node.color) return node.color;
+            return colorMap[node.type] || defaultColor;
+        }
+
+        // 预处理数据：将 links 中的数字索引替换为实际节点对象引用，并增加显示名称
+        function preprocessData(data) {
+            if (!data.nodes) data.nodes = [];
+            if (!data.links) data.links = [];
+
+            // 为每个节点添加 displayName 和 固定颜色
+            data.nodes.forEach((node, idx) => {
+                node.displayName = enhanceNodeName(node);
+                node.originalIndex = idx;
+                node.fillColor = getNodeColor(node);
+                // 如果节点没有初始坐标，随机小范围偏移
+                if (node.x === undefined || node.y === undefined) {
+                    node.x = (Math.random() - 0.5) * 200;
+                    node.y = (Math.random() - 0.5) * 200;
+                }
+            });
+
+            // 关键修复：将 links 中的 source/target 从数字索引转换为实际节点对象
+            data.links.forEach(link => {
+                if (typeof link.source === 'number') {
+                    link.source = data.nodes[link.source];
+                }
+                if (typeof link.target === 'number') {
+                    link.target = data.nodes[link.target];
+                }
+            });
+
+            return data;
+        }
+
+        // 更新侧边栏统计信息 + 动态图例
+        function updateStatisticsAndLegend(data) {
+            // 更新统计数字
+            document.getElementById('nodeCount').innerText = data.nodes.length;
+            document.getElementById('edgeCount').innerText = data.links.length;
+            const relationSet = new Set();
+            data.links.forEach(link => { if(link.type) relationSet.add(link.type); });
+            document.getElementById('relationTypeCount').innerText = relationSet.size;
+
+            // 实体类型分布
+            const typeMap = new Map();
+            data.nodes.forEach(node => {
+                let t = node.type || "Unknown";
+                typeMap.set(t, (typeMap.get(t) || 0) + 1);
+            });
+            const statsDiv = document.getElementById('entityTypeStats');
+            statsDiv.innerHTML = "";
+            const sorted = Array.from(typeMap.entries()).sort((a,b) => b[1] - a[1]);
+            sorted.forEach(([type, count]) => {
+                const row = document.createElement('div');
+                row.className = 'stat-item';
+                row.innerHTML = `<span>${type}</span><span class="stat-value">${count}</span>`;
+                statsDiv.appendChild(row);
+            });
+            if(sorted.length === 0) statsDiv.innerHTML = "<div style='font-size:12px;color:#888;'>暂无分类数据</div>";
+
+            // ========= 动态生成图例 ==========
+            // 提取所有出现过的类型及其颜色（使用节点的实际填充色，确保一致性）
+            const legendMap = new Map(); // key: type, value: color
+            data.nodes.forEach(node => {
+                const type = node.type || "Other";
+                if (!legendMap.has(type)) {
+                    legendMap.set(type, node.fillColor);
+                }
+            });
+            // 可选: 按类型名称排序
+            const sortedTypes = Array.from(legendMap.keys()).sort();
+            const legendContainer = document.getElementById('legendDynamic');
+            legendContainer.innerHTML = "";
+            if (sortedTypes.length === 0) {
+                legendContainer.innerHTML = "<div style='font-size:12px;color:#888;'>无可用类型</div>";
+            } else {
+                sortedTypes.forEach(type => {
+                    const color = legendMap.get(type);
+                    const displayType = type === "Unknown" ? "其他" : type;
+                    const legendItem = document.createElement('div');
+                    legendItem.className = 'legend-item';
+                    legendItem.innerHTML = `
+                        <span class="legend-color" style="background: ${color};"></span>
+                        <span>${displayType}</span>
+                    `;
+                    legendContainer.appendChild(legendItem);
+                });
+            }
+        }
+
+        // 销毁旧图
+        function destroyGraph() {
+            if (simulation) simulation.stop();
+            d3.select("#graph").selectAll("*").remove();
+            if (tooltipDiv) tooltipDiv.remove();
+        }
+
+        // 渲染力导向图
+        function renderGraph(data) {
+            destroyGraph();
+            if (!data.nodes.length) {
+                document.getElementById('loading').innerHTML = `<div class="error"><h3>⚠️ 图谱数据为空</h3><p>没有可渲染的节点</p></div>`;
+                return;
+            }
+
+            const container = document.getElementById('graph');
+            const width = container.clientWidth || window.innerWidth - 300;
+            const height = container.clientHeight || window.innerHeight;
+
+            svg = d3.select("#graph")
+                .append("svg")
+                .attr("width", "100%")
+                .attr("height", "100%")
+                .style("background", "#fafbfd")
+                .style("overflow", "visible");
+
+            g = svg.append("g").attr("class", "viewport-group");
+
+            linkGroup = g.append("g").attr("class", "links-group");
+            nodeGroup = g.append("g").attr("class", "nodes-group");
+            labelGroup = g.append("g").attr("class", "labels-group");
+
+            tooltipDiv = d3.select("body").append("div")
+                .attr("class", "tooltip")
+                .style("opacity", 0);
+
+            // 力导向仿真 (links 中 source/target 已经是对象引用，无需 id 函数)
+            simulation = d3.forceSimulation(data.nodes)
+                .force("link", d3.forceLink(data.links)
+                    .distance(120)
+                    .strength(0.7)
+                )
+                .force("charge", d3.forceManyBody().strength(-320))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("collision", d3.forceCollide().radius(25));
+
+            // 绘制连线
+            const link = linkGroup
+                .selectAll("line")
+                .data(data.links)
+                .enter()
+                .append("line")
+                .attr("stroke", "#9aaebf")
+                .attr("stroke-opacity", 0.65)
+                .attr("stroke-width", 1.8)
+                .attr("stroke-dasharray", d => d.type === "influenced_by" ? "4 3" : null)
+                .on("mouseover", function(event, d) {
+                    let relType = d.type || "未知关系";
+                    let sourceName = d.source?.displayName || d.source?.name || "?";
+                    let targetName = d.target?.displayName || d.target?.name || "?";
+                    tooltipDiv.html(`🔗 关系: <strong>${relType}</strong><br>${sourceName}  →  ${targetName}`)
+                        .style("opacity", 0.95)
+                        .style("left", (event.pageX + 12) + "px")
+                        .style("top", (event.pageY - 30) + "px");
+                })
+                .on("mouseout", function() { tooltipDiv.style("opacity", 0); });
+
+            // 绘制节点
+            const node = nodeGroup
+                .selectAll("circle")
+                .data(data.nodes)
+                .enter()
+                .append("circle")
+                .attr("r", d => {
+                    if (d.id === "Turing_Alan" || d.name === "艾伦·图灵") return 13;
+                    if (d.type === "Person") return 9;
+                    return 7;
+                })
+                .attr("fill", d => d.fillColor)
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", 2)
+                .attr("cursor", "pointer")
+                .call(d3.drag()
+                    .on("start", (event, d) => {
+                        if (!event.active) simulation.alphaTarget(0.3).restart();
+                        d.fx = d.x;
+                        d.fy = d.y;
+                    })
+                    .on("drag", (event, d) => {
+                        d.fx = event.x;
+                        d.fy = event.y;
+                    })
+                    .on("end", (event, d) => {
+                        if (!event.active) simulation.alphaTarget(0);
+                    })
+                )
+                .on("mouseover", function(event, d) {
+                    let info = `<strong>${d.displayName || d.name}</strong><br/>📌 类型: ${d.type || "未知"}`;
+                    if (d.attributes) {
+                        if (d.attributes.birth_date) info += `<br/>🎂 生卒: ${d.attributes.birth_date.slice(0,10)}`;
+                        if (d.attributes.nationality) info += `<br/>🌍 国籍: ${d.attributes.nationality}`;
+                        if (d.attributes.field && d.attributes.field.length) info += `<br/>📚 领域: ${d.attributes.field.slice(0,3).join(", ")}`;
+                        if (d.attributes.role) info += `<br/>🏛️ 角色: ${d.attributes.role}`;
+                        if (d.attributes.year_awarded) info += `<br/>🏅 获奖年份: ${d.attributes.year_awarded.slice(0,10)}`;
+                    }
+                    tooltipDiv.html(info)
+                        .style("opacity", 0.96)
+                        .style("left", (event.pageX + 12) + "px")
+                        .style("top", (event.pageY - 28) + "px");
+                })
+                .on("mouseout", function() { tooltipDiv.style("opacity", 0); });
+
+            // 节点标签
+            const label = labelGroup
+                .selectAll("text")
+                .data(data.nodes)
+                .enter()
+                .append("text")
+                .text(d => d.displayName)
+                .attr("class", "node-label")
+                .attr("font-size", d => (d.id === "Turing_Alan" || d.name === "艾伦·图灵") ? "11px" : "9px")
+                .attr("dx", 12)
+                .attr("dy", 4)
+                .attr("fill", "#1e2e3e")
+                .attr("font-weight", "500")
+                .style("paint-order", "stroke")
+                .style("stroke", "#ffffff")
+                .style("stroke-width", "1px")
+                .style("stroke-opacity", 0.7);
+
+            // tick 更新位置
+            simulation.on("tick", () => {
+                link
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+
+                node
+                    .attr("cx", d => d.x)
+                    .attr("cy", d => d.y);
+
+                label
+                    .attr("x", d => d.x)
+                    .attr("y", d => d.y);
+            });
+
+            // 缩放与平移
+            zoomHandler = d3.zoom()
+                .scaleExtent([0.2, 5])
+                .on("zoom", (event) => {
+                    g.attr("transform", event.transform);
+                });
+            svg.call(zoomHandler);
+
+            // 自动居中视图
+            setTimeout(() => {
+                const centerX = width / 2;
+                const centerY = height / 2;
+                const turingNode = data.nodes.find(n => n.id === "Turing_Alan" || n.name === "艾伦·图灵");
+                if (turingNode && turingNode.x && turingNode.y) {
+                    const dx = centerX - turingNode.x;
+                    const dy = centerY - turingNode.y;
+                    const transform = d3.zoomIdentity.translate(dx, dy).scale(1);
+                    svg.transition().duration(600).call(zoomHandler.transform, transform);
+                } else {
+                    svg.call(zoomHandler.transform, d3.zoomIdentity.translate(width/2, height/2).scale(0.9));
+                }
+            }, 100);
+        }
+
+        // 重置视图：清除节点固定位置，恢复缩放，重启仿真
+        function resetView() {
+            if (!simulation) return;
+            graphData.nodes.forEach(node => {
+                node.fx = null;
+                node.fy = null;
+            });
+            simulation.alphaTarget(0.2).restart();
+            if (svg && zoomHandler) {
+                svg.transition().duration(500).call(zoomHandler.transform, d3.zoomIdentity);
+            }
+            setTimeout(() => { if(simulation) simulation.alphaTarget(0); }, 800);
+        }
+
+        // 切换标签显隐
+        function toggleLabels() {
+            if (labelGroup) {
+                showLabels = !showLabels;
+                labelGroup.selectAll("text").style("visibility", showLabels ? "visible" : "hidden");
+            }
+        }
+
+        // 导出 PNG
+        function exportAsPNG() {
+            if (!svg) {
+                alert("图谱尚未渲染完成，请稍后");
+                return;
+            }
+            try {
+                const svgElement = document.querySelector("#graph svg");
+                if (!svgElement) throw new Error("SVG未找到");
+                const cloneSvg = svgElement.cloneNode(true);
+                cloneSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+                const bbox = svgElement.getBBox();
+                const width = bbox.width + 100;
+                const height = bbox.height + 100;
+                cloneSvg.setAttribute("viewBox", `${bbox.x - 50} ${bbox.y - 50} ${width} ${height}`);
+                cloneSvg.setAttribute("width", width);
+                cloneSvg.setAttribute("height", height);
+
+                const canvas = document.createElement("canvas");
+                canvas.width = width * 2;
+                canvas.height = height * 2;
+                const ctx = canvas.getContext("2d");
+                ctx.scale(2, 2);
+                ctx.fillStyle = "#fafbfd";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const serializer = new XMLSerializer();
+                let svgString = serializer.serializeToString(cloneSvg);
+                svgString = svgString.replace(/<text/g, '<text font-family="Segoe UI, sans-serif"');
+                const img = new Image();
+                const url = "data:image/svg+xml; charset=utf8, " + encodeURIComponent(svgString);
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const pngUrl = canvas.toDataURL("image/png");
+                    const downloadLink = document.createElement("a");
+                    downloadLink.href = pngUrl;
+                    downloadLink.download = `turing_kg_${new Date().toISOString().slice(0,19)}.png`;
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                    alert("✅ 导出成功！");
+                };
+                img.onerror = () => alert("导出失败，可尝试截图");
+                img.src = url;
+            } catch(e) {
+                console.error(e);
+                alert("导出异常，可使用浏览器截图功能");
+            }
+        }
+
+        // 加载数据主流程
+        async function loadDataAndRender() {
+            const loadingDiv = document.getElementById('loading');
+            loadingDiv.style.display = 'flex';
+            try {
+                let response = await fetch('./kg_data.json');
+                if (!response.ok) {
+                    console.warn("当前目录未找到，尝试 data/kg_data.json");
+                    response = await fetch('./data/kg_data.json');
+                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}: 数据文件未找到`);
+                const rawData = await response.json();
+                if (!rawData.nodes || !rawData.links) throw new Error("数据结构无效: 缺少 nodes/links");
+                const enriched = preprocessData(rawData);
+                graphData = enriched;
+                // 更新统计信息 + 动态图例
+                updateStatisticsAndLegend(graphData);
+                renderGraph(graphData);
+                loadingDiv.style.display = 'none';
+            } catch (err) {
+                console.error(err);
+                loadingDiv.innerHTML = `<div class="error">
+                    <h3>❌ 图谱数据加载失败</h3>
+                    <p>${err.message}</p>
+                    <p>请确认 kg_data.json 位于 ./data 目录下，或运行 <code>python src/main.py</code> 生成数据</p>
+                    <button id="retryBtn" style="margin-top:12px; background:#2c7da0; color:white;">🔄 重试</button>
+                </div>`;
+                const retryBtn = document.getElementById('retryBtn');
+                if (retryBtn) retryBtn.onclick = () => location.reload();
+            }
+        }
+
+        // 绑定UI按钮
+        function bindControls() {
+            document.getElementById('resetViewBtn').addEventListener('click', resetView);
+            document.getElementById('toggleLabelsBtn').addEventListener('click', toggleLabels);
+            document.getElementById('exportPngBtn').addEventListener('click', exportAsPNG);
+            document.getElementById('reloadBtn').addEventListener('click', () => location.reload());
+        }
+
+        // 窗口自适应
+        window.addEventListener('resize', () => {
+            if (simulation) {
+                const container = document.getElementById('graph');
+                const width = container.clientWidth || window.innerWidth - 300;
+                const height = container.clientHeight || window.innerHeight;
+                simulation.force("center", d3.forceCenter(width / 2, height / 2));
+                simulation.alpha(0.1).restart();
+            }
+        });
+
+        bindControls();
+        loadDataAndRender();
+    })();
+</script>
 </body>
 </html>
